@@ -1,0 +1,23 @@
+id	kind	visibility	signature	tested	callers	file	doc	shape
+example.com/fixture/internal/config.Conf	type	int	-	-	-	internal/config/config.go	Conf is a module-internal settings value.	-
+example.com/fixture/internal/store.Describe	func	int	(c config.Conf) string	yes	0	internal/store/store.go	Describe names the settings value c.	(Conf)(string)
+example.com/fixture/internal/store.Plain	func	int	(s string) string	yes	0	internal/store/store.go	Plain is a tested exported function with no internal types.	(string)(string)
+example.com/fixture/internal/store.Save	func	int	(id string) error	yes	1	internal/store/store.go	Save stores id and returns an error when it is empty.	(string)(error)
+example.com/fixture/internal/store.normalize	func	priv	(s string) string	yes	1	internal/store/store.go	-	(string)(string)
+example.com/fixture/internal/store.record	type	priv	implements example.com/fixture/shapes.Namer	-	-	internal/store/store.go	-	-
+example.com/fixture/internal/store.record.Name	func	priv	() string	yes	0	internal/store/store.go	Name returns the record id.	()(string)
+example.com/fixture/internal/store.rowOf	func	priv	(r record) string	yes	1	internal/store/store.go	-	(record)(string)
+example.com/fixture/internal/store.unusedHelper	func	priv	() string	no	0	internal/store/store.go	-	()(string)
+example.com/fixture/internal/store.withConf	func	priv	(c config.Conf) string	yes	0	internal/store/store.go	-	(Conf)(string)
+example.com/fixture/shapes.Add	func	pub	(a, b int) int	yes	2	shapes/shapes.go	Add returns the sum of a and b.	(int,int)(int)
+example.com/fixture/shapes.Empty	func	pub	()	yes	0	shapes/shapes.go	Empty has no statements so a profile has no block for it.	()()
+example.com/fixture/shapes.Half	type	pub	implements example.com/fixture/shapes.Rounder	-	-	shapes/shapes.go	Half rounds down to an even number.	-
+example.com/fixture/shapes.Half.Round	func	pub	(n int) int	yes	0	shapes/shapes.go	Round returns n rounded down to the nearest even number.	(int)(int)
+example.com/fixture/shapes.Namer	type	pub	-	-	-	shapes/shapes.go	Namer names things.	-
+example.com/fixture/shapes.Pairs	func	pub	[T any](xs []T) int	yes	0	shapes/shapes.go	Pairs counts the elements of xs.	([]T)(int)
+example.com/fixture/shapes.Rounder	type	pub	-	-	-	shapes/shapes.go	Rounder rounds a whole number.	-
+example.com/fixture/shapes.Total	func	pub	(xs []int) int	yes	1	shapes/shapes.go	Total adds every value in xs using Add.	([]int)(int)
+example.com/fixture/shapes.Untested	func	pub	() string	no	0	shapes/shapes.go	Untested has no test that runs it.	()(string)
+example.com/fixture/shapes.Wait	func	pub	(ctx context.Context, f func(string) string) (string, error)	yes	0	shapes/shapes.go	Wait blocks until ctx is done.	(Context,func(string) string)(string,error)
+example.com/fixture/shapes.hidden	type	priv	implements example.com/fixture/shapes.Namer	-	-	shapes/shapes.go	-	-
+example.com/fixture/shapes.hidden.Name	func	priv	() string	yes	0	shapes/shapes.go	Name returns a fixed name.	()(string)

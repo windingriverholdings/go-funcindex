@@ -1,0 +1,4 @@
+id	kind	visibility	signature	tested	callers	file	doc	shape
+example.com/fixture/internal/store.Plain	func	int	(s string) string	yes	0	internal/store/store.go	Plain is a tested exported function with no internal types.	(string)(string)
+example.com/fixture/internal/store.Save	func	int	(id string) error	yes	1	internal/store/store.go	Save stores id and returns an error when it is empty.	(string)(error)
+example.com/fixture/internal/store.normalize	func	priv	(s string) string	yes	1	internal/store/store.go	-	(string)(string)
