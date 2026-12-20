@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Only the root module is listed. testdata/fixture/go.mod is a test input
+  # the generator reads, not a dependency of this tool.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
