@@ -1,8 +1,9 @@
 name: CI
 
-# GitHub-hosted runner on purpose: this repository is public, so a fork PR
-# can trigger this workflow, and a self-hosted runner must never run code
-# from a fork.
+# Runs on our self-hosted runners. This repository is public, so a fork PR
+# can trigger this workflow, and a fork's code must never run on our
+# machines. The job-level if: below is what keeps a fork PR off the runner;
+# .github/tests/ci-condition.sh tests it.
 
 on:
   push:
@@ -20,13 +21,18 @@ concurrency:
 jobs:
   check:
     name: Go checks
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    # A push to main, or a PR whose head branch lives in this repository.
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
+          # cache: false because the cache upload hangs on the runner's
+          # slow uplink during the post-run cleanup.
+          cache: false
 
       - name: Test with the race detector
         run: go test -race -count=1 ./...
@@ -44,4 +50,6 @@ jobs:
           fi
 
       - name: Test the Dependabot auto-merge condition
-        run: bash .github/tests/automerge-condition.sh
+        run: |
+          bash .github/tests/automerge-condition.sh
+          bash .github/tests/ci-condition.sh

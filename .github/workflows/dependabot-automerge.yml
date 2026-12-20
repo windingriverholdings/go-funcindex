@@ -3,8 +3,8 @@ name: Dependabot auto-merge
 # Turns on auto-merge for Dependabot's own pull requests. GitHub then merges
 # the PR only after every required check passes on the updated head, so this
 # workflow never merges anything itself.
-# This repository is public, so it uses a GitHub-hosted runner:
-# a self-hosted runner must never run workflows that fork PRs can trigger.
+# This repository is public, so the job's if: refuses a fork PR before it
+# can start on our self-hosted runner.
 
 on:
   pull_request:
@@ -16,7 +16,7 @@ permissions: {}
 jobs:
   enable-auto-merge:
     name: Enable auto-merge
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     # Both clauses must hold. The author clause limits this to Dependabot.
     # The head-repository clause refuses a PR from a fork. The same
     # expression is tested by .github/tests/automerge-condition.sh.
