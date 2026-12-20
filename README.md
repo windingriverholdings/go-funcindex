@@ -23,6 +23,7 @@ which functions are tested, and a guess would look like a fact.
 | `-profile <file>` | Coverage profile written by `go test -coverprofile`. Required. |
 | `-visibility all` | Include unexported (`priv`) rows. The default omits them. |
 | `-promotable` | Keep only tested `int` and `priv` functions whose signature names no internal or unexported type. Implies `-visibility all`. |
+| `-version` | Print the installed version and exit. A build from a checkout prints `(devel)`. Needs no other flag. |
 
 Use `-coverpkg=./...` so that a test in one package counts for a function in
 another. Without it each package is measured only by its own tests.
