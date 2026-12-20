@@ -77,8 +77,10 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	return index.Write(stdout, rows)
 }
 
-// version reports the module version stamped into the binary. A build from a
-// checkout carries none, so it reads "(devel)" rather than an empty line.
+// version reports the module version stamped into the binary: a tag for
+// "go install", a pseudo-version for a build inside a git checkout. When Go
+// stamps none (for example -buildvcs=false), it reads "(devel)", not an
+// empty line.
 func version() string {
 	info, ok := readBuildInfo()
 	if !ok || info.Main.Version == "" {

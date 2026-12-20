@@ -155,7 +155,7 @@ func TestVersionFlag(t *testing.T) {
 		{"released module", func() (*debug.BuildInfo, bool) {
 			return &debug.BuildInfo{Main: debug.Module{Version: "v1.2.3"}}, true
 		}, "v1.2.3\n"},
-		{"checkout build", func() (*debug.BuildInfo, bool) {
+		{"devel version stamped", func() (*debug.BuildInfo, bool) {
 			return &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, true
 		}, "(devel)\n"},
 		{"empty version", func() (*debug.BuildInfo, bool) {

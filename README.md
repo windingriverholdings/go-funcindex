@@ -23,7 +23,7 @@ which functions are tested, and a guess would look like a fact.
 | `-profile <file>` | Coverage profile written by `go test -coverprofile`. Required. |
 | `-visibility all` | Include unexported (`priv`) rows. The default omits them. |
 | `-promotable` | Keep only tested `int` and `priv` functions whose signature names no internal or unexported type. Implies `-visibility all`. |
-| `-version` | Print the installed version and exit. A build from a checkout prints `(devel)`. Needs no other flag. |
+| `-version` | Print the installed version and exit. `go install ...@vX.Y.Z` prints `vX.Y.Z`. A build inside a git checkout prints the pseudo-version Go stamps (`v0.0.0-<date>-<commit>`, with `+dirty` for local edits). `(devel)` appears only when Go stamps no version, for example with `-buildvcs=false`. Needs no other flag. |
 
 Use `-coverpkg=./...` so that a test in one package counts for a function in
 another. Without it each package is measured only by its own tests.
