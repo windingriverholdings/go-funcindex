@@ -7,6 +7,8 @@
 set -u
 
 wf=.github/workflows/dependabot-automerge.yml
+# A sample name, not this repository: the test passes it to the expression
+# as github.repository, so any value works as long as the events agree.
 repo="windingriverholdings/example"
 fail=0
 
@@ -47,6 +49,7 @@ check "deleted fork (null head repo): skipped" false "$(eval_cond '{"pull_reques
 # The workflow file itself.
 check "uses pull_request, not pull_request_target" 0 "$(/usr/bin/grep -c 'pull_request_target' "$wf")"
 check "no checkout step" 0 "$(/usr/bin/grep -c 'actions/checkout' "$wf")"
+check "no self-hosted runner" 0 "$(/usr/bin/grep -c 'self-hosted' "$wf")"
 check "no squash" 0 "$(/usr/bin/grep -c -- '--squash' "$wf")"
 check "merge commit flag present" 1 "$(/usr/bin/grep -c -- 'gh pr merge --auto --merge ' "$wf")"
 check "top-level permissions empty" 1 "$(/usr/bin/grep -c '^permissions: {}$' "$wf")"

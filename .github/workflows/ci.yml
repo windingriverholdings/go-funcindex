@@ -1,9 +1,10 @@
 name: CI
 
-# Runs on our self-hosted runners. This repository is public, so a fork PR
-# can trigger this workflow, and a fork's code must never run on our
-# machines. The job-level if: below is what keeps a fork PR off the runner;
-# .github/tests/ci-condition.sh tests it.
+# Runs on GitHub-hosted runners: this repository is public, and the
+# organization's own runner group is closed to public repositories.
+# The job-level if: below still matters here. It keeps a fork PR from
+# starting a job at all, so fork code never runs where a token or secret
+# could be reached; .github/tests/ci-condition.sh tests it.
 
 on:
   push:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   check:
     name: Go checks
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     # A push to main, or a PR whose head branch lives in this repository.
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     steps:
@@ -30,9 +31,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-          # cache: false because the cache upload hangs on the runner's
-          # slow uplink during the post-run cleanup.
-          cache: false
 
       - name: Test with the race detector
         run: go test -race -count=1 ./...

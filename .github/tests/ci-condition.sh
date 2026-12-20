@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Tests the job-level "if:" of ci.yml, which keeps a fork PR from starting
-# a job on our self-hosted runner. The expression is read from the workflow
+# a job, so fork code never runs where a token or secret could be reached. The expression is read from the workflow
 # and run through jq against sample contexts. Run from the repository root.
 set -u
 
 wf=.github/workflows/ci.yml
+# A sample name, not this repository: the test passes it to the expression
+# as github.repository, so any value works as long as the events agree.
 repo="windingriverholdings/example"
 fail=0
 
@@ -44,7 +46,8 @@ check "same-repository PR: runs" true "$(eval_cond "$(pr "{\"full_name\":\"$repo
 check "fork PR: skipped" false "$(eval_cond "$(pr '{"full_name":"someone/example"}')")"
 check "deleted fork (null head repo): skipped" false "$(eval_cond "$(pr null)")"
 check "uses no pull_request_target" 0 "$(/usr/bin/grep -c 'pull_request_target' "$wf")"
-check "runs on self-hosted" 1 "$(/usr/bin/grep -c '^    runs-on: self-hosted$' "$wf")"
+check "runs on a pinned GitHub-hosted runner" 1 "$(/usr/bin/grep -c '^    runs-on: ubuntu-24.04$' "$wf")"
+check "no self-hosted runner" 0 "$(/usr/bin/grep -c 'self-hosted' "$wf")"
 check "token is read-only" 1 "$(/usr/bin/grep -c '^  contents: read$' "$wf")"
 
 exit "$fail"
