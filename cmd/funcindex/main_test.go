@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -142,5 +143,38 @@ func TestRunRefusesProfileFromAnotherModule(t *testing.T) {
 	}
 	if out.Len() != 0 {
 		t.Errorf("wrote %d bytes of output before failing, want none", out.Len())
+	}
+}
+
+func TestVersionFlag(t *testing.T) {
+	tests := []struct {
+		name string
+		info func() (*debug.BuildInfo, bool)
+		want string
+	}{
+		{"released module", func() (*debug.BuildInfo, bool) {
+			return &debug.BuildInfo{Main: debug.Module{Version: "v1.2.3"}}, true
+		}, "v1.2.3\n"},
+		{"devel version stamped", func() (*debug.BuildInfo, bool) {
+			return &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, true
+		}, "(devel)\n"},
+		{"empty version", func() (*debug.BuildInfo, bool) {
+			return &debug.BuildInfo{}, true
+		}, "(devel)\n"},
+		{"build info unavailable", func() (*debug.BuildInfo, bool) { return nil, false }, "(devel)\n"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			old := readBuildInfo
+			readBuildInfo = tc.info
+			t.Cleanup(func() { readBuildInfo = old })
+			var out bytes.Buffer
+			if err := run(context.Background(), []string{"-version"}, &out); err != nil {
+				t.Fatalf("run -version without -profile: %v", err)
+			}
+			if got := out.String(); got != tc.want {
+				t.Errorf("output = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }

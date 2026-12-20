@@ -9,9 +9,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 
 	"github.com/windingriverholdings/go-funcindex/internal/index"
 )
+
+// readBuildInfo is a variable so a test can supply build information that a
+// test binary never has.
+var readBuildInfo = debug.ReadBuildInfo
 
 func main() {
 	err := run(context.Background(), os.Args[1:], os.Stdout)
@@ -29,12 +34,18 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	fs.SetOutput(os.Stderr)
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "usage: funcindex -profile cover.out [-visibility all] [-promotable] [module-dir]")
+		fmt.Fprintln(fs.Output(), "       funcindex -version")
 		fs.PrintDefaults()
 	}
 	profile := fs.String("profile", "", "coverage profile written by go test -coverprofile (required)")
 	visibility := fs.String("visibility", "default", `"default" omits unexported (priv) rows; "all" includes them`)
 	promotable := fs.Bool("promotable", false, "keep only tested int and priv functions whose signature names no internal or unexported type; implies -visibility all")
+	showVersion := fs.Bool("version", false, "print the installed version and exit")
 	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *showVersion {
+		_, err := fmt.Fprintln(stdout, version())
 		return err
 	}
 	if fs.NArg() > 1 {
@@ -64,4 +75,16 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		return err
 	}
 	return index.Write(stdout, rows)
+}
+
+// version reports the module version stamped into the binary: a tag for
+// "go install", a pseudo-version for a build inside a git checkout. When Go
+// stamps none (for example -buildvcs=false), it reads "(devel)", not an
+// empty line.
+func version() string {
+	info, ok := readBuildInfo()
+	if !ok || info.Main.Version == "" {
+		return "(devel)"
+	}
+	return info.Main.Version
 }
