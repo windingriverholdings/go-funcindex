@@ -46,7 +46,7 @@ func Wait(ctx context.Context, f func(string) string) (string, error) {
 	return f("done"), ctx.Err()
 }
 
-// Empty has no statements so a profile has no block for it.
+// Empty has no statements, yet the profile lists a block for it that ran.
 func Empty() {}
 
 type hidden struct{}

@@ -39,7 +39,7 @@ Two runs on the same tree and profile give identical bytes.
 | visibility | `pub` (importable by other modules), `int` (exported but under an `internal` path) or `priv` (unexported name, or a method of an unexported type). |
 | signature | Parameters and results as written in source, on one line. For a type, `implements` and the module interfaces it implements, or `-`. |
 | tested | `yes` when the profile shows any block of the function ran, otherwise `no`. `-` for types. |
-| callers | Number of distinct functions in the module's non-test code that name it. A call through an interface counts for the interface method, not the implementation. `-` for types. |
+| callers | Number of distinct functions in the module's non-test code that name it. A call through an interface counts for the interface method, not the implementation. A call inside a package-level variable initializer is not counted, because no function owns it. `-` for types. |
 | file | Path relative to the module root. |
 | doc | First sentence of the doc comment, cut at 160 characters, or `-`. |
 | shape | Parameter and result types with package names removed, for example `(int64,int64)(int64,error)`. `-` for types. |

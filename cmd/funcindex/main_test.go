@@ -119,3 +119,28 @@ func TestRunRefusesBadInput(t *testing.T) {
 		})
 	}
 }
+
+func TestRunRefusesProfileFromAnotherModule(t *testing.T) {
+	b, err := os.ReadFile(profilePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := strings.ReplaceAll(string(b), "example.com/fixture/", "example.com/elsewhere/")
+	path := filepath.Join(t.TempDir(), "other.cover")
+	if err := os.WriteFile(path, []byte(other), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	err = run(context.Background(), []string{"-profile", path, fixtureDir}, &out)
+	if err == nil {
+		t.Fatalf("run succeeded with a profile for another module; output:\n%s", out.String())
+	}
+	for _, want := range []string{"example.com/fixture", "regenerate"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("err = %q, want it to mention %q", err, want)
+		}
+	}
+	if out.Len() != 0 {
+		t.Errorf("wrote %d bytes of output before failing, want none", out.Len())
+	}
+}

@@ -30,6 +30,7 @@ type listPackage struct {
 	ImportMap  map[string]string
 	Module     *struct {
 		Main bool
+		Path string
 		Dir  string
 	}
 	Error *struct{ Err string }
@@ -45,6 +46,7 @@ type pkg struct {
 
 // module is every non-test package of the module in dir.
 type module struct {
+	path string
 	dir  string
 	fset *token.FileSet
 	pkgs []*pkg
@@ -89,7 +91,7 @@ func load(ctx context.Context, dir string) (*module, error) {
 			continue
 		}
 		if m.dir == "" {
-			m.dir = lp.Module.Dir
+			m.dir, m.path = lp.Module.Dir, lp.Module.Path
 		}
 		p, err := checkPackage(m.fset, lp, imp)
 		if err != nil {

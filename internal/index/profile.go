@@ -80,6 +80,11 @@ func lineOf(pos string) (int, error) {
 	return strconv.Atoi(line)
 }
 
+func (p *Profile) hasFile(file string) bool {
+	_, ok := p.blocks[file]
+	return ok
+}
+
 // Tested reports whether any block inside lines [start, end] of file ran.
 // A function is tested when some test entered it, which says nothing about
 // whether a test checked its result.

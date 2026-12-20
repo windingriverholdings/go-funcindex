@@ -54,6 +54,9 @@ func Build(ctx context.Context, dir string, prof *Profile, opts Options) ([]Row,
 	if err != nil {
 		return nil, err
 	}
+	if !profileCoversModule(m, prof) {
+		return nil, fmt.Errorf("the coverage profile has no entry for any file of module %s, so every function would read tested: no; regenerate the profile from this module with go test -coverpkg=./... -coverprofile=cover.out ./...", m.path)
+	}
 	all := opts.All || opts.Promotable
 	callers := countCallers(m)
 	ifaces := moduleInterfaces(m, all)
@@ -109,6 +112,25 @@ func Write(w io.Writer, rows []Row) error {
 	return nil
 }
 
+// coverKey is the name a coverage profile uses for a source file.
+func coverKey(p *pkg, filename string) string {
+	return p.path + "/" + filepath.Base(filename)
+}
+
+// profileCoversModule reports whether the profile names at least one file of
+// the module. A profile from another module names none, and without this
+// check it would mark every function untested and still exit 0.
+func profileCoversModule(m *module, prof *Profile) bool {
+	for _, p := range m.pkgs {
+		for _, f := range p.files {
+			if prof.hasFile(coverKey(p, m.fset.Position(f.Pos()).Filename)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func funcRow(m *module, p *pkg, d *ast.FuncDecl, prof *Profile, callers map[string]map[string]struct{}) (Row, bool) {
 	name := d.Name.Name
 	recv := recvName(d)
@@ -124,7 +146,7 @@ func funcRow(m *module, p *pkg, d *ast.FuncDecl, prof *Profile, callers map[stri
 	pos := m.fset.Position(d.Pos())
 	end := m.fset.Position(d.End())
 	tested := "no"
-	if prof.Tested(p.path+"/"+filepath.Base(pos.Filename), pos.Line, end.Line) {
+	if prof.Tested(coverKey(p, pos.Filename), pos.Line, end.Line) {
 		tested = "yes"
 	}
 	vis := visibility(p.path, name, recv)
